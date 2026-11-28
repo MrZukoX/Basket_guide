@@ -2,10 +2,16 @@
   "name": "basket-zone",
   "version": "1.0.3",
   "private": true,
-  "author": "ZukoPolar.Tech",
+  "author": "ZukoPolar",
+  "scripts": {
+    "generate:android-icons": "node scripts/generate-android-icons.mjs"
+  },
   "dependencies": {
     "@capacitor/android": "^6.2.0",
     "@capacitor/cli": "^6.2.0",
     "@capacitor/core": "^6.2.0"
+  },
+  "devDependencies": {
+    "sharp": "^0.33.5"
   }
 }

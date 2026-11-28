@@ -20,7 +20,7 @@ jobs:
         id: app_version
         run: |
           VERSION=$(node -p "require('./package.json').version")
-          VERSION_CODE=$(node -e "const [major,minor,patch]=process.argv[1].split('.').map(Number);process.stdout.write(String(major*1000000+minor*1000+patch))" "$VERSION")
+          VERSION_CODE=$(node -e "const [major,minor,patch]=process.argv[1].split('.').map(Number);const build=Number(process.argv[2]);process.stdout.write(String(major*1000000+minor*1000+patch+build))" "$VERSION" "$GITHUB_RUN_NUMBER")
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "version_code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
       - run: npm install
@@ -35,6 +35,8 @@ jobs:
           cp android-assets/values/ic_launcher_background.xml "$RES/values/"
           cp android-assets/mipmap-anydpi/*.xml "$RES/mipmap-anydpi/"
           cp android-assets/mipmap-anydpi-v26/*.xml "$RES/mipmap-anydpi-v26/"
+      - name: Generate launcher PNG fallbacks
+        run: npm run generate:android-icons
       - name: Set Android version
         run: |
           sed -i -E 's/versionCode [0-9]+/versionCode ${{ steps.app_version.outputs.version_code }}/' android/app/build.gradle

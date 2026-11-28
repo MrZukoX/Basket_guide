@@ -30,6 +30,7 @@ Edita `www/index.html` y sube los cambios al repositorio. El workflow volverá a
 - Nombre de la aplicación: `Basket Zone`
 - Identificador: `com.zukopolarx.basketteoria`
 - Directorio web de Capacitor: `www`
-- Autor: `ZukoPolar.Tech`
+- Autoría en código: `Elaborado por ZukoPolar`
 - Versión: `1.0.3` (la versión Android se toma de `package.json`)
+- Copyright visible: `© ZukoPolar.Tech`
 - Recursos del icono Android: `android-assets/`; favicon web: `www/favicon.svg`
