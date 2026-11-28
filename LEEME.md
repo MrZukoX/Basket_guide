@@ -1,9 +1,9 @@
-# Basket Teoría – proyecto APK
+# Basket Zone – proyecto APK
 
 1. Crea un repositorio nuevo en GitHub (github.com/new).
 2. Sube TODO el contenido de esta carpeta (incluida la carpeta oculta `.github`).
 3. Ve a la pestaña **Actions** → ejecución **Build APK** (tarda ~5 min).
-4. Al terminar, descarga el artefacto **basket-teoria-v1.0.3-build-...**, descomprime el ZIP y copia `basket-teoria-v1.0.3.apk` al celular.
+4. Al terminar, descarga el artefacto **basket-zone-v1.0.3-build-...**, descomprime el ZIP y copia `basket-zone-v1.0.3.apk` al celular.
 5. Ábrelo e instala (permite "instalar apps de orígenes desconocidos" si te lo pide).
 
 Si Android no permite instalarlo sobre una versión anterior, desinstala la versión previa antes de instalar. Esto puede borrar el progreso guardado en el dispositivo.

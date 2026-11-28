@@ -40,13 +40,13 @@ jobs:
           sed -i -E 's/versionCode [0-9]+/versionCode ${{ steps.app_version.outputs.version_code }}/' android/app/build.gradle
           sed -i -E 's/versionName "[^"]+"/versionName "${{ steps.app_version.outputs.version }}"/' android/app/build.gradle
       - run: chmod +x android/gradlew && cd android && ./gradlew assembleDebug
-      - run: cp android/app/build/outputs/apk/debug/app-debug.apk "basket-teoria-v${{ steps.app_version.outputs.version }}.apk"
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk "basket-zone-v${{ steps.app_version.outputs.version }}.apk"
       - uses: actions/upload-artifact@v4
         with:
-          name: basket-teoria-v${{ steps.app_version.outputs.version }}-build-${{ github.run_number }}
-          path: basket-teoria-v${{ steps.app_version.outputs.version }}.apk
+          name: basket-zone-v${{ steps.app_version.outputs.version }}-build-${{ github.run_number }}
+          path: basket-zone-v${{ steps.app_version.outputs.version }}.apk
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.app_version.outputs.version }}-build.${{ github.run_number }}
-          name: Basket Teoría v${{ steps.app_version.outputs.version }} (build ${{ github.run_number }})
-          files: basket-teoria-v${{ steps.app_version.outputs.version }}.apk
+          name: Basket Zone v${{ steps.app_version.outputs.version }} (build ${{ github.run_number }})
+          files: basket-zone-v${{ steps.app_version.outputs.version }}.apk
