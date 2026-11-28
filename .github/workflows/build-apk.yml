@@ -16,17 +16,37 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+      - name: Read app version
+        id: app_version
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          VERSION_CODE=$(node -e "const [major,minor,patch]=process.argv[1].split('.').map(Number);process.stdout.write(String(major*1000000+minor*1000+patch))" "$VERSION")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "version_code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
       - run: npm install
       - run: npx cap add android
       - run: npx cap sync android
+      - name: Apply custom launcher icon
+        run: |
+          RES=android/app/src/main/res
+          find "$RES" -type f -path '*/mipmap-*/ic_launcher*' -delete
+          mkdir -p "$RES/drawable" "$RES/values" "$RES/mipmap-anydpi" "$RES/mipmap-anydpi-v26"
+          cp android-assets/drawable/ic_launcher_foreground.xml "$RES/drawable/"
+          cp android-assets/values/ic_launcher_background.xml "$RES/values/"
+          cp android-assets/mipmap-anydpi/*.xml "$RES/mipmap-anydpi/"
+          cp android-assets/mipmap-anydpi-v26/*.xml "$RES/mipmap-anydpi-v26/"
+      - name: Set Android version
+        run: |
+          sed -i -E 's/versionCode [0-9]+/versionCode ${{ steps.app_version.outputs.version_code }}/' android/app/build.gradle
+          sed -i -E 's/versionName "[^"]+"/versionName "${{ steps.app_version.outputs.version }}"/' android/app/build.gradle
       - run: chmod +x android/gradlew && cd android && ./gradlew assembleDebug
-      - run: cp android/app/build/outputs/apk/debug/app-debug.apk basket-teoria.apk
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk "basket-teoria-v${{ steps.app_version.outputs.version }}.apk"
       - uses: actions/upload-artifact@v4
         with:
-          name: basket-teoria-apk
-          path: basket-teoria.apk
+          name: basket-teoria-v${{ steps.app_version.outputs.version }}-build-${{ github.run_number }}
+          path: basket-teoria-v${{ steps.app_version.outputs.version }}.apk
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.${{ github.run_number }}
-          name: Basket Teoría v1.0.${{ github.run_number }}
-          files: basket-teoria.apk
+          tag_name: v${{ steps.app_version.outputs.version }}-build.${{ github.run_number }}
+          name: Basket Teoría v${{ steps.app_version.outputs.version }} (build ${{ github.run_number }})
+          files: basket-teoria-v${{ steps.app_version.outputs.version }}.apk

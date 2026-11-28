@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">Balón de baloncesto demoníaco</title>
+  <rect width="128" height="128" rx="28" fill="#101820"/>
+  <path d="M43 47c-9-8-14-17-12-29 11 4 20 12 25 24zm42 0c9-8 14-17 12-29-11 4-20 12-25 24z" fill="#b51e2b" stroke="#5d1721" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="64" cy="68" r="39" fill="#e8741e" stroke="#101820" stroke-width="5"/>
+  <g fill="none" stroke="#552a1a" stroke-width="4" stroke-linecap="round">
+    <path d="M57 30c-13 13-18 25-18 38s5 25 18 38M71 30c13 13 18 25 18 38s-5 25-18 38"/>
+    <path d="M27 57c17 8 32 10 37 10s20-2 37-10M27 79c17-8 32-10 37-10s20 2 37 10"/>
+  </g>
+  <path d="M38 59c7-8 18-9 27-3-7 9-17 12-27 3zm52 0c-7-8-18-9-27-3 7 9 17 12 27 3z" fill="#fff2bd" stroke="#101820" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M52 56l5 1-3 8-5-2zm24 0l-5 1 3 8 5-2z" fill="#101820"/>
+  <path d="M55 77c5-4 13-4 18 0-5 7-13 7-18 0z" fill="#101820"/>
+  <path d="M60 77h8" stroke="#e9b33a" stroke-width="2" stroke-linecap="round"/>
+</svg>

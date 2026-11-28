@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="author" content="ZukoPolar.Tech">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
 <title>Basket Teoría</title>
 <style>
 :root{--bg:#EEF2F6;--sf:#fff;--ink:#10243B;--mute:#5B6B7F;--line:#D5DDE6;--court:#12304F;--ball:#E8741E;--ok:#1E8E5A;--bad:#C93A32;--okbg:#DDF3E8;--badbg:#FBE2E0;
@@ -47,10 +49,23 @@ nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--sf);bor
 nav button{flex:1;border:0;background:none;color:var(--mute);padding:10px 0;font:600 .85rem Barlow,sans-serif;cursor:pointer}
 nav button b{display:block;font-size:1.3rem}
 nav button.on{color:var(--ball)}
+.history-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.history-list span{background:var(--bg);border-radius:8px;padding:5px 8px;font-size:.9rem}
+.card>span:last-child{min-width:0;overflow-wrap:anywhere}
+@media(max-width:360px){main{padding-left:12px;padding-right:12px}.chips{gap:6px}.chip{padding:9px}.chip b{font-size:1.35rem}nav button{font-size:.78rem}}
+.rule-switch{display:flex;align-items:center;gap:4px;width:max-content;max-width:100%;margin:12px 0;color:var(--mute);font-size:.85rem}
+.rule-switch button{min-width:76px;border:1px solid var(--line);background:var(--sf);color:var(--ink);padding:7px 12px;font:600 .9rem Barlow,sans-serif;cursor:pointer}
+.rule-switch button:first-of-type{border-radius:8px 0 0 8px}.rule-switch button:last-of-type{border-radius:0 8px 8px 0}
+.rule-switch button.selected{background:var(--court);border-color:var(--court);color:#fff}
+.rule-switch button:focus-visible{outline:3px solid var(--ball);outline-offset:2px;z-index:1}
+.credit{position:fixed;z-index:2;left:0;right:0;bottom:calc(54px + env(safe-area-inset-bottom,0px));text-align:center;color:var(--mute);font-size:.68rem;opacity:.76;pointer-events:none}
+.credit b{font-weight:600;color:var(--ink)}
+.btn:disabled{opacity:.68;cursor:default}
 </style>
 </head>
 <body>
-<main id="app"></main>
+<main id="app" aria-live="polite"></main>
+<footer class="credit">Creado por <b>ZukoPolar.Tech</b> · © ZukoPolar</footer>
 <nav>
 <button data-t="home"><b>🏀</b>Inicio</button>
 <button data-t="course"><b>📖</b>Curso</button>
@@ -58,93 +73,184 @@ nav button.on{color:var(--ball)}
 </nav>
 <script>
 const L=[
-["La cancha y sus medidas","Dimensiones FIBA",["La cancha mide 28 m de largo por 15 m de ancho.","El aro está a 3,05 m del suelo y mide 45 cm de diámetro.","El tablero mide 1,80 m × 1,05 m.","La línea de triple está a 6,75 m del aro (NBA: 7,24 m).","La línea de tiro libre está a 5,80 m de la línea final.","La zona restringida mide 4,90 m de ancho.","El círculo central tiene 1,80 m de radio."],"Memoriza: 28 × 15 m, aro 3,05 m, triple 6,75 m."],
-["El partido y los equipos","Tiempo y jugadores",["Cada equipo juega con 5 jugadores en cancha.","FIBA: 4 cuartos de 10 min (NBA: 4 de 12 min).","Prórroga: 5 minutos, las veces necesarias hasta desempatar.","Tiempos muertos FIBA: 2 en la primera mitad, 3 en la segunda y 1 por prórroga.","El balón masculino es talla 7 y el femenino talla 6."],"El empate nunca existe: se juega prórroga."],
-["Puntuación","Cuánto vale cada tiro",["Tiro libre: 1 punto.","Canasta dentro del arco: 2 puntos.","Canasta desde detrás de la línea de triple: 3 puntos.","Si el pie pisa la línea de triple, el tiro vale solo 2."],"1 libre, 2 dentro, 3 fuera del arco."],
-["Reglas de tiempo","Relojes y segundos",["Posesión: 24 segundos para lanzar al aro.","Tras rebote ofensivo, el reloj se reinicia a 14 s.","Pasar al campo delantero: máximo 8 segundos.","Saque de banda o fondo: 5 segundos para sacar.","Zona restringida: no más de 3 segundos seguidos para un atacante."],"24 · 14 · 8 · 5 · 3: los números del reloj."],
-["Violaciones","Errores sin falta personal",["Pasos: avanzar con el balón sin driblar más de lo permitido.","Dobles: driblar, parar y volver a driblar, o driblar con dos manos.","Retorno: no se puede devolver el balón al campo trasero.","Goaltending: tocar el balón en bajada hacia el aro o ya sobre el aro.","La sanción es perder la posesión; no hay tiros libres."],"Violación = pierdes el balón, no hay tiros libres."],
-["Faltas","Contacto ilegal",["Falta personal: contacto ilegal. FIBA elimina al jugador con 5 faltas (NBA: 6).","Con 5 faltas de equipo en un cuarto, cada falta da 2 tiros libres.","Falta técnica: 1 tiro libre y posesión.","Falta antideportiva: 2 tiros libres y posesión.","Si te faulean al lanzar y no entra, tiros libres según el valor del tiro."],"5 faltas y fuera (FIBA)."]
+["La cancha y sus medidas","Dimensiones de la cancha",[["FIBA","La cancha mide 28 m de largo por 15 m de ancho."],["NBA","La cancha mide 94 × 50 pies (28,65 × 15,24 m)."],["AMBAS","El aro está a 3,05 m del suelo y mide 45 cm de diámetro."],["FIBA","El tablero mide 1,80 × 1,05 m."],["NBA","El tablero mide 6 × 3,5 pies (1,83 × 1,07 m)."],["FIBA","La línea de triple está a 6,75 m del aro."],["NBA","La línea de triple está a 7,24 m en la parte alta y 6,70 m en las esquinas."],["FIBA","La zona restringida mide 4,90 m de ancho; el círculo central tiene 1,80 m de radio."]],{FIBA:"FIBA: cancha de 28 × 15 m y triple a 6,75 m.",NBA:"NBA: cancha de 94 × 50 pies y triple a 7,24 m en la parte alta."}],
+["El partido y los equipos","Tiempo y jugadores",[["AMBAS","Cada equipo juega con 5 jugadores en cancha."],["FIBA","FIBA juega 4 cuartos de 10 minutos."],["NBA","NBA juega 4 cuartos de 12 minutos."],["AMBAS","La prórroga dura 5 minutos y se repite hasta desempatar."],["FIBA","Tiempos muertos FIBA: 2 en la primera mitad, 3 en la segunda y 1 por prórroga."],["NBA","NBA concede hasta 7 tiempos muertos por partido, sujetos a límites por período."],["AMBAS","El balón masculino es talla 7 y el femenino talla 6."]],{FIBA:"FIBA: 4 × 10 minutos; prórrogas de 5.",NBA:"NBA: 4 × 12 minutos; prórrogas de 5."}],
+["Puntuación","Cuánto vale cada tiro",[["AMBAS","Tiro libre: 1 punto."],["AMBAS","Canasta dentro del arco: 2 puntos."],["AMBAS","Canasta desde detrás de la línea de triple: 3 puntos."],["AMBAS","Si el pie pisa la línea de triple, el tiro vale 2 puntos."]],{FIBA:"1 punto en tiro libre, 2 dentro del arco y 3 desde fuera.",NBA:"1 punto en tiro libre, 2 dentro del arco y 3 desde fuera."}],
+["Reglas de tiempo","Relojes y segundos",[["AMBAS","Posesión: 24 segundos para lanzar al aro."],["AMBAS","Tras un lanzamiento que toca el aro y un rebote ofensivo, el reloj se reinicia a 14 segundos."],["AMBAS","El equipo tiene 8 segundos para pasar al campo delantero."],["AMBAS","Hay 5 segundos para sacar de banda o fondo."],["FIBA","Con el reloj de partido en marcha, un atacante no puede permanecer más de 3 segundos en la zona restringida rival mientras su equipo controla el balón en pista delantera."],["NBA","La NBA sanciona los 3 segundos defensivos: un defensor no puede permanecer en la zona restringida sin marcar activamente a un rival."]],{FIBA:"FIBA: recuerda 24 · 14 · 8 · 5 y los 3 segundos ofensivos.",NBA:"NBA: recuerda 24 · 14 · 8 · 5 y los 3 segundos defensivos."}],
+["Violaciones","Errores sin falta personal",[["AMBAS","Pasos: mover ilegalmente el pie de pivote o dar pasos de más con el balón."],["AMBAS","Dobles: detener el drible y volver a driblar, o driblar con ambas manos a la vez."],["AMBAS","Retorno: no se puede devolver el balón al campo trasero después de establecer control en pista delantera."],["AMBAS","El goaltending defensivo puede conceder la canasta si se interfiere ilegalmente con el lanzamiento."],["AMBAS","La mayoría de violaciones entrega el balón al rival; el goaltending defensivo concede puntos."]],{FIBA:"Violación: normalmente cambia la posesión; el goaltending concede la canasta.",NBA:"Violación: normalmente cambia la posesión; el goaltending concede la canasta."}],
+["Faltas","Contacto y penalizaciones",[["FIBA","En FIBA, un jugador queda excluido al cometer 5 faltas personales."],["NBA","En NBA, un jugador queda eliminado al cometer 6 faltas personales."],["FIBA","Desde la quinta falta de equipo en un cuarto, la mayoría de faltas personales defensivas da 2 tiros libres, con excepciones."],["NBA","La NBA aplica penalización por faltas de equipo; existen reglas específicas para los últimos dos minutos del período."],["FIBA","Falta técnica: 1 tiro libre; el juego se reanuda según la situación en que se detuvo."],["NBA","Falta técnica: normalmente 1 tiro libre; la posesión se reanuda según quién tenía el control."],["FIBA","Falta antideportiva: los tiros libres y el saque dependen de si el jugador estaba lanzando."],["NBA","Las faltas flagrantes se clasifican como tipo 1 o 2; una tipo 2 descalifica al jugador."],["AMBAS","Si te hacen falta al lanzar y no entra, los tiros libres dependen del valor del lanzamiento."]],{FIBA:"FIBA: 5 faltas personales excluyen al jugador; las faltas de equipo tienen excepciones.",NBA:"NBA: 6 faltas personales eliminan al jugador; revisa también la penalización del período."}],
+["Fundamentos del juego","Control, pases y lanzamiento",[["AMBAS","Driblar permite avanzar con el balón; si detienes el drible y conservas el control, no puedes iniciarlo de nuevo."],["AMBAS","Combina pases de pecho, picados y por encima de la cabeza según la distancia y la defensa."],["AMBAS","Un lanzamiento puede valer 1, 2 o 3 puntos según el tipo de tiro y la posición respecto al arco."],["AMBAS","Tras un lanzamiento fallado que toca el aro, si el mismo equipo recupera el balón, el reloj de posesión se reinicia a 14 segundos."],["AMBAS","En defensa, ocupa una posición legal y evita el contacto ilegal."]],{FIBA:"Controla el drible y el pie de pivote; el pase crea opciones para lanzar.",NBA:"Controla el drible y el pie de pivote; el pase crea opciones para lanzar."}]
 ];
 const Q=[
 ["¿Cuáles son las medidas de una cancha FIBA?",["28 m × 15 m","30 m × 16 m","25 m × 14 m","28 m × 18 m"],"Es la medida oficial FIBA: 28 m de largo y 15 m de ancho."],
 ["¿A qué altura está el aro?",["3,05 m","2,90 m","3,25 m","3,50 m"],"El aro está a 3,05 m (10 pies) del suelo."],
-["¿A qué distancia del aro está la línea de triple FIBA?",["6,75 m","6,25 m","7,24 m","5,80 m"],"6,75 m en FIBA. 7,24 m es la distancia NBA."],
-["¿Cuánto dura un partido FIBA?",["4 cuartos de 10 min","2 tiempos de 20 min","4 cuartos de 12 min","3 tiempos de 15 min"],"FIBA: 4 cuartos de 10 minutos. La NBA usa cuartos de 12."],
+["¿A qué distancia del aro está la línea de triple FIBA?",["6,75 m","6,25 m","6,00 m","7,00 m"],"La línea de triple FIBA está a 6,75 m del aro."],
+["¿Cuánto dura un partido FIBA?",["4 cuartos de 10 min","2 tiempos de 20 min","4 cuartos de 12 min","3 tiempos de 15 min"],"Un partido FIBA tiene 4 cuartos de 10 minutos."],
 ["¿Cuántos jugadores de un equipo están en cancha a la vez?",["5","6","7","4"],"Cada equipo juega con 5 jugadores en cancha."],
 ["¿Cuántos puntos vale un tiro libre?",["1","2","3","0"],"Cada tiro libre vale 1 punto."],
 ["¿Cuántos puntos vale una canasta dentro del arco?",["2","1","3","4"],"Dentro de la línea de triple vale 2 puntos."],
 ["¿De cuántos segundos es el reloj de posesión?",["24","30","20","35"],"Un equipo tiene 24 segundos para lanzar."],
-["Tras un rebote ofensivo, ¿a cuánto se reinicia el reloj de posesión en FIBA?",["14 s","24 s","10 s","12 s"],"Desde 2014 se reinicia a 14 segundos."],
+["Tras un rebote ofensivo después de que el balón toque el aro, ¿a cuánto se reinicia el reloj de posesión?",["14 s","24 s","10 s","12 s"],"Tanto en FIBA como en NBA, si el mismo equipo recupera el balón después de que el lanzamiento toca el aro, el reloj se reinicia a 14 segundos."],
 ["¿Cuánto tiempo tiene un equipo para pasar al campo delantero?",["8 s","5 s","10 s","3 s"],"Son 8 segundos para cruzar la línea central."],
-["¿Cuánto puede estar un atacante en la zona restringida?",["3 s","5 s","8 s","24 s"],"Regla de los 3 segundos."],
-["¿Con cuántas faltas personales se elimina a un jugador en FIBA?",["5","4","6","3"],"FIBA: 5 faltas. En la NBA son 6."],
+["Con el reloj de partido en marcha, ¿cuánto puede estar un atacante en la zona restringida mientras su equipo controla el balón en pista delantera?",["3 s","5 s","8 s","24 s"],"No puede permanecer más de 3 segundos seguidos en la zona restringida del rival mientras su equipo controla el balón en pista delantera."],
+["¿Con cuántas faltas personales se elimina a un jugador en FIBA?",["5","4","6","3"],"En FIBA el jugador queda excluido al cometer 5 faltas personales."],
 ["¿Cuánto dura una prórroga?",["5 min","10 min","3 min","2 min"],"Cada prórroga dura 5 minutos."],
 ["¿Cuál es el diámetro interior del aro?",["45 cm","35 cm","60 cm","30 cm"],"El aro mide 45 cm de diámetro."],
 ["¿Qué talla de balón se usa en basket masculino?",["7","5","6","8"],"Talla 7 para hombres y talla 6 para mujeres."],
 ["¿Qué son los dobles?",["Driblar, parar y volver a driblar","Dar dos pasos con el balón","Anotar dos veces seguidas","Pasar el balón dos veces"],"Es una violación: después de terminar el dribleo no puedes volver a driblar."],
 ["¿Cuántos tiempos muertos tiene un equipo en la segunda mitad (FIBA)?",["3","2","4","1"],"2 en la primera mitad, 3 en la segunda y 1 en cada prórroga."],
-["¿Cuál es la sanción de una falta técnica en FIBA?",["1 tiro libre y posesión","2 tiros libres","3 tiros libres","Solo posesión"],"1 tiro libre y el balón para el rival."],
-["¿Y la de una falta antideportiva?",["2 tiros libres y posesión","1 tiro libre","3 tiros libres","Solo posesión"],"2 tiros libres y posesión."],
+["¿Cuál es la sanción de una falta técnica en FIBA?",["1 tiro libre; luego se reanuda según la situación de juego","2 tiros libres y saque para el rival","3 tiros libres","Se pierde automáticamente la posesión"],"Se concede 1 tiro libre. Después, el juego se reanuda según quién tenía el control y desde dónde se detuvo; no se otorga automáticamente la posesión al rival."],
+["¿Cuál es la sanción habitual de una falta antideportiva sobre un jugador que no está lanzando?",["2 tiros libres y saque para su equipo","1 tiro libre y balón para el rival","3 tiros libres","Solo saque para el rival"],"Se conceden 2 tiros libres y el saque para el equipo del jugador que recibió la falta. Si estaba lanzando, la cantidad de tiros depende de la acción."],
 ["¿Cuánto tiempo hay para sacar de banda?",["5 s","3 s","8 s","10 s"],"El sacador tiene 5 segundos."],
 ["¿A qué distancia de la línea final está la línea de tiro libre?",["5,80 m","4,60 m","6,75 m","3,05 m"],"La línea de tiro libre está a 5,80 m de la línea final."],
 ["¿Cuánto mide de ancho la zona restringida FIBA?",["4,90 m","6,00 m","3,60 m","5,80 m"],"4,90 m de ancho."],
-["¿Qué es el goaltending?",["Tocar el balón en bajada hacia el aro o sobre el aro","Entrar 3 segundos a la zona","Driblar con dos manos","Pisar la línea final"],"Se cuenta la canasta a favor del equipo que lanzó."],
-["¿Qué ocurre con la 5.ª falta de equipo en un cuarto?",["Cada falta siguiente da 2 tiros libres","Se expulsa al entrenador","Se pierde el cuarto","No pasa nada"],"El rival entra en bonus: 2 tiros libres por falta."],
+["¿Qué es el goaltending defensivo?",["Tocar el balón sobre el cilindro del aro o cuando desciende hacia el aro por encima de su nivel","Entrar 3 segundos a la zona","Driblar con dos manos","Pisar la línea final"],"Se conceden al equipo que lanzó los puntos correspondientes al lanzamiento."],
+["¿Qué ocurre con la mayoría de faltas personales defensivas desde la quinta falta de equipo en un cuarto?",["El jugador que recibió la falta lanza 2 tiros libres","Se expulsa al entrenador","Se pierde el cuarto","No pasa nada"],"Desde la quinta falta de equipo se conceden 2 tiros libres en la mayoría de faltas personales defensivas; hay excepciones, como las faltas de control de equipo."],
 ["¿Cuál es el radio del círculo central?",["1,80 m","3,05 m","2,25 m","0,45 m"],"Mide 1,80 m de radio."],
 ["¿A qué distancia está la línea de triple en la NBA?",["7,24 m","6,75 m","6,00 m","8,00 m"],"7,24 m en la parte alta (6,70 m en las esquinas)."],
 ["¿Cuánto dura un cuarto en la NBA?",["12 min","10 min","15 min","8 min"],"La NBA juega 4 cuartos de 12 minutos."]
 ];
+const BASE_CATEGORIES="MMMPPSSTTTTFPMPVPFFTMMVFMMP";
+if(BASE_CATEGORIES.length!==Q.length)throw new Error("Faltan categorías para las preguntas base.");
+Q.forEach((question,index)=>question.push(BASE_CATEGORIES[index]));
+Q.push(
+["¿Qué son los dobles?",["Driblar, parar y volver a driblar","Dar dos pasos con el balón","Anotar dos veces seguidas","Pasar el balón dos veces"],"Es una violación: después de terminar el dribleo no puedes volver a driblar.","V"],
+["Si un lanzamiento entra desde detrás de la línea de triple, ¿cuántos puntos vale?",["3 puntos","2 puntos","1 punto","4 puntos"],"Vale 3 puntos siempre que el lanzador no haya pisado la línea al soltar el balón.","S"],
+["¿Qué ocurre si un equipo devuelve el balón a su campo trasero después de establecer control en pista delantera?",["Comete violación de retorno y pierde la posesión","El juego sigue sin sanción","Recibe dos tiros libres","Se reinicia el reloj a 14 segundos"],"Es una violación de retorno; el balón pasa al equipo rival mediante un saque.","V"],
+["¿Qué se concede cuando la defensa comete goaltending en un lanzamiento?",["Los puntos que habría valido la canasta","Un salto entre dos","Un tiro libre","Se repite el lanzamiento"],"Se concede al equipo que lanzó la canasta y su valor correspondiente, aunque el balón no haya entrado.","V"],
+["Si un jugador recibe una falta mientras falla un lanzamiento de 2 puntos, ¿cuántos tiros libres recibe normalmente?",["2","1","3","Ninguno"],"Al fallar un lanzamiento de 2 puntos durante la falta, se conceden 2 tiros libres, salvo circunstancias reglamentarias especiales.","S"]
+);
+Q.push(
+["¿Cuál es el ancho de las líneas de la cancha?",["5 cm","10 cm","2 cm","15 cm"],"Todas las líneas de la cancha miden 5 cm de ancho.","M"],
+["¿Cuáles son las medidas del tablero FIBA?",["1,80 m × 1,05 m","2,00 m × 1,20 m","1,50 m × 1,00 m","1,80 m × 1,50 m"],"El tablero mide 1,80 m de ancho por 1,05 m de alto.","M"],
+["¿A qué altura está el borde inferior del tablero?",["2,90 m","3,05 m","2,50 m","3,20 m"],"El borde inferior está a 2,90 m; el aro está a 3,05 m.","M"],
+["¿A qué distancia de la línea lateral están las rectas del triple FIBA?",["0,90 m","1,50 m","0,50 m","2,00 m"],"Las líneas rectas del triple están a 0,90 m de la línea lateral.","M"],
+["¿A qué distancia de la línea final está el centro del aro?",["1,575 m","1,20 m","2,00 m","0,90 m"],"El centro del aro está a 1,575 m de la línea final.","M"],
+["¿Qué distancia tiene el triple en las esquinas de la NBA?",["6,70 m","7,24 m","6,75 m","6,00 m"],"En las esquinas la NBA usa 6,70 m; en la parte alta del arco, 7,24 m.","M"],
+["¿Cómo empieza un partido de baloncesto?",["Con un salto entre dos","Con un saque de banda","Con un tiro libre","Con un sorteo"],"El primer período empieza con un salto entre dos en el círculo central.","P"],
+["¿Cuántos jugadores se pueden inscribir por equipo en FIBA?",["12","10","15","8"],"Se pueden inscribir hasta 12 jugadores por equipo en una competición FIBA.","P"],
+["¿Cuánto dura el descanso entre mitades en FIBA?",["15 min","10 min","5 min","20 min"],"El intervalo de medio tiempo dura 15 minutos.","P"],
+["¿Cuánto dura el descanso entre el primer y el segundo cuarto?",["2 min","5 min","1 min","10 min"],"Los intervalos entre el primer y segundo período, y entre el tercero y cuarto, duran 2 minutos.","P"],
+["En un balón retenido, ¿quién obtiene la posesión?",["El equipo que indica la flecha de posesión alterna","El equipo local","El jugador más alto","Se repite siempre el salto"],"En las situaciones de balón retenido posteriores al salto inicial se aplica la regla de posesión alterna.","P"],
+["¿Cuánto dura un tiempo muerto en FIBA?",["1 min","30 s","2 min","90 s"],"Un tiempo muerto concedido dura 1 minuto.","P"],
+["¿Cuántos árbitros dirigen normalmente un partido FIBA?",["3","1","2","5"],"Normalmente arbitran un árbitro principal y dos auxiliares.","P"],
+["¿Cuántas prórrogas se juegan si continúa el empate?",["Las necesarias hasta desempatar","Solo una","Máximo dos","Ninguna"],"Se juegan períodos adicionales de 5 minutos hasta que haya un ganador.","P"],
+["Pisas la línea de triple al lanzar y encestas. ¿Cuánto vale?",["2 puntos","3 puntos","1 punto","No vale"],"La línea forma parte de la zona de 2 puntos; pisarla hace que el lanzamiento valga 2.","S"],
+["Te hacen falta al lanzar un triple y el tiro no entra. ¿Cuántos tiros libres recibes?",["3","2","1","0"],"Si la falta ocurre durante un lanzamiento de 3 puntos fallado, se conceden 3 tiros libres.","S"],
+["Te hacen falta al lanzar y el tiro entra. ¿Qué ocurre?",["Vale la canasta y tienes 1 tiro libre","Solo 2 tiros libres","Se anula la canasta","Solo saque de banda"],"Se concede la canasta y un tiro libre adicional, siempre que la falta corresponda a esa acción de tiro.","S"],
+["Un equipo anota 4 canastas de 2, 2 triples y 3 tiros libres. ¿Cuántos puntos suma?",["17","15","19","20"],"Suma 8 + 6 + 3 = 17 puntos.","S"],
+["¿Cuánto tiempo tiene un lanzador para ejecutar un tiro libre?",["5 s","10 s","3 s","24 s"],"El lanzador debe soltar el balón dentro de 5 segundos desde que el árbitro lo pone a su disposición.","T"],
+["Mientras mantiene un balón vivo en su pista delantera y está defendido de cerca, ¿cuánto tiempo tiene para pasar, tirar o driblar?",["5 s","3 s","8 s","10 s"],"Un jugador estrechamente marcado debe pasar, lanzar o driblar dentro de 5 segundos.","T"],
+["El reloj de posesión llega a cero y el balón no ha tocado el aro. ¿Qué ocurre?",["Violación y balón para el rival","Falta técnica","Tiro libre para el rival","Sigue el juego"],"Si el equipo no realiza un lanzamiento que toque el aro dentro del tiempo de posesión, comete una violación y pierde el balón.","T"],
+["El balón sale por la línea lateral. ¿Quién obtiene el saque?",["El equipo contrario al último jugador que lo tocó","El mismo equipo que lo tocó al final","El equipo local","Se hace un salto entre dos"],"Saca el equipo contrario al último jugador que tocó el balón antes de que saliera.","V"],
+["¿Qué es llevar el balón o cometer acarreo durante el drible?",["Poner la mano debajo y dejar que el balón repose en ella","Dar tres pasos sin driblar","Driblar con dos manos a la vez","Lanzar sin mirar"],"Es una violación de drible; no se puede colocar la mano debajo del balón y detener su movimiento para continuar driblando.","V"],
+["Tras una violación, ¿se conceden tiros libres?",["No; normalmente el balón pasa al rival","Sí, siempre 2","Sí, siempre 1","Solo si ocurre en la zona"],"Una violación normalmente causa un saque para el equipo contrario, no tiros libres. Hay sanciones específicas para casos como el goaltending.","V"],
+["¿Qué es una falta personal?",["Contacto ilegal con un adversario","Insultar al árbitro","Pisar una línea","Perder el balón"],"Es un contacto ilegal con un adversario.","F"],
+["En FIBA, un jugador comete dos faltas antideportivas. ¿Qué sucede?",["Es descalificado","Sigue jugando","Sale 2 minutos","Su equipo pierde un punto"],"Un jugador que comete dos faltas antideportivas queda descalificado.","F"],
+["¿Cuál es la sanción habitual de una falta en ataque?",["Se pierde la posesión y no se conceden tiros libres","2 tiros libres","1 tiro libre","Ninguna"],"Una falta de control de equipo no da tiros libres y la posesión pasa al rival.","F"],
+["¿A quién se puede sancionar con una falta técnica?",["A jugadores, entrenadores y miembros del banquillo","Solo a jugadores","Solo al entrenador","Solo al público"],"Las faltas técnicas pueden sancionarse a jugadores y personas de banquillo autorizadas, incluidos entrenadores.","F"],
+["¿Qué significa que un equipo esté en penalización por faltas?",["Ha cometido 4 faltas de equipo en el período y las siguientes faltas personales defensivas suelen dar 2 tiros libres","Recibe un punto extra","Tiene un tiempo muerto adicional","Puede hacer un cambio gratis"],"Desde la quinta falta de equipo de un período, la mayoría de faltas personales defensivas se penaliza con 2 tiros libres, con excepciones reglamentarias.","F"],
+["¿Con cuántas faltas personales queda eliminado un jugador NBA?",["6","5","4","7"],"En la NBA un jugador queda eliminado al cometer su sexta falta personal.","F"],
+["Un jugador llega a cinco faltas personales en FIBA. ¿Qué debe hacer?",["Salir del partido y ser sustituido","Seguir jugando","Cumplir una sanción de 5 minutos","Perder un punto"],"En FIBA, al alcanzar cinco faltas personales el jugador queda excluido y debe ser sustituido.","F"],
+["¿Todo contacto físico entre rivales es falta?",["No; el árbitro valora si el contacto es ilegal y afecta la jugada","Sí, siempre","Solo si ocurre en el área","Solo si lo comete el ataque"],"No todo contacto es ilegal; se valora si afecta la libertad de movimiento o crea una ventaja/desventaja en la jugada.","F"]
+);
+const FIBA_QUESTION_IDS=new Set([0,2,3,10,11,16,17,18,20,21,23,24,32,33,34,35,36,39,40,41,42,43,51,57,60,62]);
+const NBA_QUESTION_IDS=new Set([25,26,37,61]);
+if([...FIBA_QUESTION_IDS,...NBA_QUESTION_IDS].some(id=>id>=Q.length)||[...FIBA_QUESTION_IDS].some(id=>NBA_QUESTION_IDS.has(id)))throw new Error("Hay una clasificación de liga inválida.");
+Q.forEach((question,index)=>question.push(FIBA_QUESTION_IDS.has(index)?"FIBA":NBA_QUESTION_IDS.has(index)?"NBA":"AMBAS"));
 const $=s=>document.querySelector(s);
-let P={done:[],best:0,runs:0};
+let P={done:[],best:0,runs:0,last:null,history:[],missed:[],league:"FIBA",leagueStats:{},srs:{},daily:{}};
 try{P=Object.assign(P,JSON.parse(localStorage.getItem("bt")||"{}"))}catch(e){}
+const TN={M:"Medidas",P:"Partido",S:"Puntos",T:"Tiempos",V:"Violaciones",F:"Faltas"};
+P.done=Array.isArray(P.done)?[...new Set(P.done.filter(i=>Number.isInteger(i)&&i>=0&&i<L.length))]:[];
+P.best=Number.isFinite(P.best)?P.best:0;
+P.runs=Number.isFinite(P.runs)?P.runs:0;
+P.last=Number.isFinite(P.last)?P.last:null;
+P.history=Array.isArray(P.history)?P.history.filter(Number.isFinite).slice(-5):[];
+P.missed=Array.isArray(P.missed)?[...new Set(P.missed.filter(i=>Number.isInteger(i)&&i>=0&&i<Q.length))]:[];
+P.stats=P.stats&&typeof P.stats==="object"&&!Array.isArray(P.stats)?P.stats:{};
+Object.keys(TN).forEach(tag=>{const stat=P.stats[tag];P.stats[tag]=Array.isArray(stat)&&stat.length===2&&stat.every(Number.isFinite)?stat:[0,0]});
+P.league=P.league==="NBA"?"NBA":"FIBA";
+P.leagueStats=P.leagueStats&&typeof P.leagueStats==="object"&&!Array.isArray(P.leagueStats)?P.leagueStats:{};
+Object.keys({FIBA:1,NBA:1}).forEach(league=>{P.leagueStats[league]=P.leagueStats[league]&&typeof P.leagueStats[league]==="object"?P.leagueStats[league]:{};Object.keys(TN).forEach(tag=>{const stat=P.leagueStats[league][tag];P.leagueStats[league][tag]=Array.isArray(stat)&&stat.length===2&&stat.every(Number.isFinite)?stat:[0,0]})});
+P.srs=P.srs&&typeof P.srs==="object"&&!Array.isArray(P.srs)?P.srs:{};
+P.srs=Object.fromEntries(Object.entries(P.srs).filter(([id,item])=>Number.isInteger(Number(id))&&Number(id)>=0&&Number(id)<Q.length&&item&&Number.isFinite(item.due)).map(([id,item])=>[id,{due:item.due,repetitions:Number.isInteger(item.repetitions)&&item.repetitions>=0?item.repetitions:0}]));
+P.daily=P.daily&&typeof P.daily==="object"&&!Array.isArray(P.daily)?P.daily:{};
 const save=()=>{try{localStorage.setItem("bt",JSON.stringify(P))}catch(e){}};
 const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 let tab="home",lesson=null,z=null;
+function questionMatchesLeague(question){return question[4]==="AMBAS"||question[4]===P.league}
+function setLeague(league){if(league!=="FIBA"&&league!=="NBA")return;P.league=league;z=null;save();draw();scrollTo(0,0)}
+function rulesetControl(){return `<div class="rule-switch" role="group" aria-label="Reglamento"><span>Reglamento</span><button class="${P.league==="FIBA"?"selected":""}" aria-pressed="${P.league==="FIBA"}" onclick="setLeague('FIBA')">FIBA</button><button class="${P.league==="NBA"?"selected":""}" aria-pressed="${P.league==="NBA"}" onclick="setLeague('NBA')">NBA</button></div>`}
+function localDateKey(){const now=new Date();return `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`}
+function dailyKey(){return `${localDateKey()}-${P.league}`}
+function stableHash(value){let hash=2166136261;for(let i=0;i<value.length;i++)hash=Math.imul(hash^value.charCodeAt(i),16777619);return hash>>>0}
+function dailyQuestionIds(){const key=dailyKey();return Q.map((question,index)=>index).filter(index=>questionMatchesLeague(Q[index])).sort((a,b)=>stableHash(`${key}:${a}`)-stableHash(`${key}:${b}`)||a-b).slice(0,5)}
+function dueQuestionIds(){const now=Date.now();return Object.entries(P.srs).filter(([id,item])=>item.due<=now&&questionMatchesLeague(Q[Number(id)])).map(([id])=>Number(id))}
+function dailyChallengeControl(){const record=P.daily[dailyKey()];return record?.completed?`<button class="btn alt" disabled>Reto diario completado · ${record.score}%</button>`:`<button class="btn alt" onclick="startDaily()">Reto diario · 5 preguntas</button>`}
+function startDaily(){tab="quiz";start("daily")}
+function resetQuiz(){z=null;draw();scrollTo(0,0)}
+function scheduleQuestion(id,correct){const previous=P.srs[id]||{due:0,repetitions:0};if(!correct){P.srs[id]={due:Date.now(),repetitions:0};return}const repetitions=previous.repetitions+1,intervals=[1,3,7,14,30];P.srs[id]={due:Date.now()+intervals[Math.min(repetitions-1,intervals.length-1)]*86400000,repetitions}}
 
 const court=`<svg class="court" viewBox="-4 -12 288 172" role="img" aria-label="Cancha de basket con medidas">
 <rect x="0" y="0" width="280" height="150"/><line x1="140" y1="0" x2="140" y2="150"/><circle cx="140" cy="75" r="18"/>
 <g id="h"><rect class="paint" x="0" y="50.5" width="58" height="49"/><path d="M58 57 A18 18 0 0 1 58 93"/><path d="M58 57 A18 18 0 0 0 58 93" stroke-dasharray="3 3"/>
 <path d="M0 9H29.9A67.5 67.5 0 0 1 29.9 141H0"/><line x1="12" y1="66" x2="12" y2="84"/><circle class="ball" cx="15.75" cy="75" r="2.6" style="fill:var(--ball)"/></g>
 <use href="#h" transform="translate(280 0) scale(-1 1)"/>
-<text x="140" y="-4" text-anchor="middle">28 m</text><text x="-1" y="-4">Aro 3,05 m</text><text x="283" y="-4" text-anchor="end">Triple 6,75 m</text>
-<text x="144" y="162" font-size="7">15 m de ancho · zona 4,90 m · tiro libre 5,80 m</text></svg>`;
+<text x="140" y="-4" text-anchor="middle">${P.league==="FIBA"?"28 m":"94 ft"}</text><text x="-1" y="-4">Aro 3,05 m</text><text x="283" y="-4" text-anchor="end">${P.league==="FIBA"?"Triple 6,75 m":"Triple 23,75 ft"}</text>
+<text x="144" y="162" font-size="7">${P.league==="FIBA"?"15 m de ancho":"50 ft de ancho"}</text></svg>`;
 
 function home(){
 const d=P.done.length;
 return `<div class="hero"><h1>Basket Teoría</h1><p>Aprende reglas y medidas. Practica con exámenes tipo test.</p>${court}</div>
+${rulesetControl()}
 <div class="chips"><div class="chip"><b>${d}/${L.length}</b><span>lecciones listas</span></div><div class="chip"><b>${P.best}%</b><span>mejor examen</span></div>
-<div class="chip"><b>${Q.length}</b><span>preguntas en el banco</span></div><div class="chip"><b>${P.runs}</b><span>exámenes hechos</span></div></div>
+<div class="chip"><b>${Q.length}</b><span>preguntas en el banco</span></div><div class="chip"><b>${P.runs}</b><span>exámenes hechos</span></div>
+<div class="chip"><b>${P.last===null?"—":`${P.last}%`}</b><span>último examen</span></div><div class="chip"><b>${P.missed.length}</b><span>preguntas por repasar</span></div></div>
+${P.history.length?`<div class="panel"><h3>Últimos exámenes</h3><div class="history-list" aria-label="Resultados de los últimos exámenes">${P.history.slice().reverse().map((score,i)=>`<span>${i===0?"Último":`Hace ${i} examen`}: ${score}%</span>`).join("")}</div></div>`:""}
+${dailyChallengeControl()}
 <button class="btn" onclick="go('course')">${d?"Continuar el curso":"Empezar el minicurso"}</button>
 <button class="btn alt" onclick="go('quiz')">Hacer un examen</button>`}
 
 function course(){
 if(lesson!==null){const l=L[lesson],ok=P.done.includes(lesson);
-return `<button class="back" onclick="lesson=null;draw()">← Lecciones</button>
-<div class="panel"><h2>${l[0]}</h2><ul>${l[2].map(x=>`<li>${x}</li>`).join("")}</ul><div class="key">${l[3]}</div></div>
+return `${rulesetControl()}<button class="back" onclick="lesson=null;draw()">← Lecciones</button>
+<div class="panel"><h2>${l[0]}</h2><ul>${l[2].filter(([scope])=>scope==="AMBAS"||scope===P.league).map(([,fact])=>`<li>${fact}</li>`).join("")}</ul><div class="key">${l[3][P.league]}</div></div>
 <button class="btn" onclick="finish(${lesson})">${ok?"Lección completada ✓":"Marcar como completada"}</button>
 ${lesson<L.length-1?`<button class="btn alt" onclick="lesson=${lesson+1};draw();scrollTo(0,0)">Siguiente lección</button>`:`<button class="btn alt" onclick="go('quiz')">Ir al examen</button>`}`}
-return `<h2>Minicurso</h2><div class="bar"><i style="width:${P.done.length/L.length*100}%"></i></div>`+
-L.map((l,i)=>`<button class="card ${P.done.includes(i)?"done":""}" onclick="lesson=${i};draw();scrollTo(0,0)"><span class="n">${P.done.includes(i)?"✓":i+1}</span><span><b>${l[0]}</b><small>${l[1]}</small></span></button>`).join("")}
+return `${rulesetControl()}<h2>Minicurso · ${P.league}</h2><div class="bar" role="progressbar" aria-label="Progreso del minicurso" aria-valuemin="0" aria-valuemax="${L.length}" aria-valuenow="${P.done.length}"><i style="width:${P.done.length/L.length*100}%"></i></div>`+
+L.map((l,i)=>`<button class="card ${P.done.includes(i)?"done":""}" onclick="lesson=${i};draw();scrollTo(0,0)"><span class="n">${P.done.includes(i)?"✓":i+1}</span><span><b>${l[0]}</b><small>${l[1]} · ${P.done.includes(i)?"Completada":"Pendiente"}</small></span></button>`).join("")}
 
 function finish(i){if(!P.done.includes(i))P.done.push(i);save();lesson=i<L.length-1?i+1:null;draw();scrollTo(0,0)}
 
-function start(){z={i:0,s:0,p:null,w:[],q:sh(Q).slice(0,10).map(q=>({q:q[0],o:sh(q[1].map((t,k)=>({t,ok:k==0}))),e:q[2]}))};draw()}
-function pick(k){const c=z.q[z.i];if(z.p!==null)return;z.p=k;if(c.o[k].ok)z.s++;else z.w.push(c);draw()}
-function next(){z.i++;z.p=null;if(z.i>=z.q.length){const pc=Math.round(z.s/z.q.length*100);P.runs++;P.best=Math.max(P.best,pc);save()}draw();scrollTo(0,0)}
+function start(mode="exam",topic=null){
+const eligible=Q.map((question,index)=>index).filter(index=>questionMatchesLeague(Q[index])&&(mode!=="topic"||Q[index][3]===topic));
+let ids;
+if(mode==="review")ids=sh(P.missed.filter(id=>questionMatchesLeague(Q[id]))).slice(0,10);
+else if(mode==="spaced")ids=sh(dueQuestionIds()).slice(0,10);
+else if(mode==="daily"){if(P.daily[dailyKey()]?.completed)return;ids=dailyQuestionIds()}
+else ids=sh(eligible).slice(0,10);
+if(!ids.length)return;
+z={mode,topic,league:P.league,dailyKey:mode==="daily"?dailyKey():null,i:0,s:0,p:null,w:[],q:ids.map(id=>{const q=Q[id];return{id,q:q[0],category:q[3],o:sh(q[1].map((t,k)=>({t,ok:k==0}))),e:q[2]}})};
+draw();scrollTo(0,0)
+}
+function pick(k){const c=z.q[z.i];if(z.p!==null)return;z.p=k;const correct=c.o[k].ok,stats=P.stats[c.category],leagueStats=P.leagueStats[P.league][c.category];stats[1]++;leagueStats[1]++;scheduleQuestion(c.id,correct);if(correct){z.s++;stats[0]++;leagueStats[0]++;P.missed=P.missed.filter(id=>id!==c.id)}else{z.w.push(c);if(!P.missed.includes(c.id))P.missed.push(c.id)}save();draw()}
+function next(){z.i++;z.p=null;if(z.i>=z.q.length&&z.mode!=="review"){const pc=Math.round(z.s/z.q.length*100);P.runs++;P.best=Math.max(P.best,pc);P.last=pc;P.history.push(pc);P.history=P.history.slice(-5);if(z.mode==="daily"){P.daily[z.dailyKey]={completed:true,score:pc};const entries=Object.entries(P.daily).sort(([a],[b])=>a.localeCompare(b));if(entries.length>40)P.daily=Object.fromEntries(entries.slice(-40))}save()}draw();scrollTo(0,0)}
 
 function quiz(){
-if(!z)return `<h2>Simulador de examen</h2><div class="panel"><p>10 preguntas al azar con 4 opciones. Verás la explicación después de cada respuesta. Apruebas con 7 o más aciertos.</p></div><button class="btn" onclick="start()">Empezar examen</button>`;
-if(z.i>=z.q.length){const pc=Math.round(z.s/z.q.length*100),ok=z.s>=7;
-return `<div class="panel" style="text-align:center"><h2>${ok?"¡Aprobado!":"Sigue practicando"}</h2><div class="score" style="color:var(--${ok?"ok":"bad"})">${z.s}/${z.q.length}</div><p>${pc}% de aciertos</p></div>
+if(!z){const available=Q.filter(questionMatchesLeague),missed=P.missed.filter(id=>questionMatchesLeague(Q[id])),due=dueQuestionIds(),topics=Object.entries(TN).map(([tag,title])=>{const total=available.filter(question=>question[3]===tag).length,stat=P.leagueStats[P.league][tag],score=stat[1]?`${Math.round(stat[0]/stat[1]*100)}% de aciertos`:`Sin practicar`;return `<button class="card" onclick="start('topic','${tag}')"><span class="n">${total}</span><span><b>${title}</b><small>${total} preguntas · ${score}</small></span></button>`}).join("");
+return `${rulesetControl()}<h2>Examen · ${P.league}</h2><div class="panel"><p>10 preguntas al azar de ${available.length} preguntas disponibles. Cada tema incluye hasta 10 preguntas. Verás la explicación después de cada respuesta. Apruebas con 70 % de aciertos.</p></div>${dailyChallengeControl()}<button class="btn" onclick="start()">Examen general · 10 preguntas</button>${due.length?`<button class="btn alt" onclick="start('spaced')">Repaso espaciado (${due.length})</button>`:""}${missed.length?`<button class="btn alt" onclick="start('review')">Repasar errores de ${P.league} (${missed.length})</button>`:""}<h3 style="margin:18px 0 8px">Practicar por tema</h3>${topics}`}
+if(z.i>=z.q.length){const pc=Math.round(z.s/z.q.length*100),reviewing=z.mode==="review",ok=pc>=70,color=reviewing?(P.missed.length===0?"ok":"bad"):(ok?"ok":"bad"),title=z.mode==="topic"?TN[z.topic]:"";
+return `<div class="panel" style="text-align:center"><h2>${reviewing?"Repaso terminado":z.mode==="daily"?"Reto diario terminado":ok?"¡Aprobado!":"Sigue practicando"}</h2>${title?`<p>${title}</p>`:""}<div class="score" style="color:var(--${color})">${z.s}/${z.q.length}</div><p>${pc}% de aciertos</p>${reviewing?`<p>${P.missed.length===0?"Ya no tienes preguntas pendientes.":`Quedan ${P.missed.length} preguntas por repasar.`}</p>`:""}</div>
 ${z.w.length?`<h3 style="margin:18px 0 6px">Para repasar</h3><div class="panel">${z.w.map(c=>`<div class="rev"><b>${c.q}</b><br><small>${c.o.find(o=>o.ok).t} — ${c.e}</small></div>`).join("")}</div>`:""}
-<button class="btn" onclick="start()">Otro examen</button><button class="btn alt" onclick="go('course')">Repasar el curso</button>`}
+${P.missed.length?`<button class="btn" onclick="start('review')">Repasar errores (${P.missed.length})</button>`:""}<button class="btn ${P.missed.length?"alt":""}" onclick="${z.mode==="topic"?`start('topic','${z.topic}')`:"start()"}">${z.mode==="topic"?"Otro examen del tema":"Otro examen"}</button><button class="btn alt" onclick="go('course')">Repasar el curso</button>`}
 const c=z.q[z.i];
-return `<small style="color:var(--mute)">Pregunta ${z.i+1} de ${z.q.length}</small><div class="bar"><i style="width:${z.i/z.q.length*100}%"></i></div><h2>${c.q}</h2>`+
-c.o.map((o,k)=>`<button class="opt ${z.p===null?"":o.ok?"ok":k===z.p?"bad":""}" onclick="pick(${k})">${o.t}</button>`).join("")+
+return `<small style="color:var(--mute)">${z.mode==="review"?"Repaso":z.mode==="daily"?"Reto diario":z.mode==="topic"?TN[z.topic]:"Pregunta"} ${z.i+1} de ${z.q.length}</small><div class="bar" role="progressbar" aria-label="Progreso del examen" aria-valuemin="0" aria-valuemax="${z.q.length}" aria-valuenow="${z.i}"><i style="width:${z.i/z.q.length*100}%"></i></div><h2>${c.q}</h2>`+
+c.o.map((o,k)=>`<button class="opt ${z.p===null?"":o.ok?"ok":k===z.p?"bad":""}" aria-pressed="${z.p===k}" onclick="pick(${k})">${o.t}</button>`).join("")+
 (z.p!==null?`<div class="exp"><b>${c.o[z.p].ok?"Correcto.":"Incorrecto."}</b> ${c.e}</div><button class="btn" onclick="next()">${z.i==z.q.length-1?"Ver resultado":"Siguiente"}</button>`:"")}
 
 function draw(){$("#app").innerHTML={home,course,quiz}[tab]();document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t==tab))}
-function go(t){tab=t;lesson=null;draw();scrollTo(0,0)}
+function go(t){if(tab!==t)z=null;tab=t;lesson=null;draw();scrollTo(0,0)}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.t));
 draw();
 </script>

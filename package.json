@@ -1,7 +1,8 @@
 {
   "name": "basket-teoria",
-  "version": "1.0.0",
+  "version": "1.0.3",
   "private": true,
+  "author": "ZukoPolar.Tech",
   "dependencies": {
     "@capacitor/android": "^6.2.0",
     "@capacitor/cli": "^6.2.0",
