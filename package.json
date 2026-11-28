@@ -1,6 +1,7 @@
 {
   "name": "basket-zone",
-  "version": "1.0.3",
+  "description": "Aprende reglas, medidas y señales de arbitraje de baloncesto con lecciones y exámenes FIBA/NBA.",
+  "version": "1.0.4",
   "private": true,
   "author": "ZukoPolar",
   "scripts": {

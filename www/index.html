@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="author" content="Elaborado por ZukoPolar">
+<meta name="description" content="Aprende reglas, medidas y señales de arbitraje de baloncesto con lecciones, exámenes FIBA/NBA y repaso de errores.">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <title>Basket Zone</title>
 <style>
@@ -61,6 +62,12 @@ nav button.on{color:var(--ball)}
 .credit{position:fixed;z-index:2;left:0;right:0;bottom:calc(104px + env(safe-area-inset-bottom,0px));text-align:center;color:var(--mute);font-size:.68rem;opacity:.76;pointer-events:none}
 .credit b{font-weight:600;color:var(--ink)}
 .btn:disabled{opacity:.68;cursor:default}
+.signal-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.signal-card{min-width:0;background:var(--sf);border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center;color:var(--ink)}
+.signal-card svg{width:100%;height:118px;display:block;margin-bottom:6px}
+.signal-card b{display:block;font-size:.92rem;line-height:1.2}
+.signal-card small{display:block;margin-top:4px;color:var(--mute);font-size:.72rem}
+@media(max-width:360px){.signal-card svg{height:105px}.signal-card b{font-size:.84rem}}
 </style>
 </head>
 <body>
@@ -69,6 +76,7 @@ nav button.on{color:var(--ball)}
 <nav>
 <button data-t="home"><b>🏀</b>Inicio</button>
 <button data-t="course"><b>📖</b>Curso</button>
+<button data-t="signals"><b>🤚</b>Señales</button>
 <button data-t="quiz"><b>✅</b>Examen</button>
 </nav>
 <script>
@@ -158,6 +166,16 @@ const FIBA_QUESTION_IDS=new Set([0,2,3,10,11,16,17,18,20,21,23,24,32,33,34,35,36
 const NBA_QUESTION_IDS=new Set([25,26,37,61]);
 if([...FIBA_QUESTION_IDS,...NBA_QUESTION_IDS].some(id=>id>=Q.length)||[...FIBA_QUESTION_IDS].some(id=>NBA_QUESTION_IDS.has(id)))throw new Error("Hay una clasificación de liga inválida.");
 Q.forEach((question,index)=>question.push(FIBA_QUESTION_IDS.has(index)?"FIBA":NBA_QUESTION_IDS.has(index)?"NBA":"AMBAS"));
+Q.push(
+["¿Qué señal indica un tiro libre?",["Un dedo levantado","Dos dedos levantados","Abrir los brazos","Cruzar los antebrazos"],"El árbitro indica un tiro libre levantando un dedo.","S","AMBAS","points1"],
+["¿Qué representa esta señal?",["Canasta de 2 puntos","Canasta de 3 puntos","Tiro libre","Sustitución"],"Dos dedos levantados señalan una canasta de dos puntos.","S","AMBAS","points2"],
+["¿Qué representa esta señal?",["Canasta de 3 puntos","Canasta de 2 puntos","Tiro libre","Falta técnica"],"Tres dedos levantados señalan una canasta de tres puntos.","S","AMBAS","points3"],
+["¿Qué infracción representa el puño sobre la palma abierta?",["Falta personal","Dobles","Retorno","24 segundos"],"El puño golpeando ligeramente la palma abierta es la señal clásica de falta personal.","F","AMBAS","personal"],
+["¿Qué señala la figura con forma de T?",["Falta técnica","Falta personal","Sustitución","Tiro libre"],"Los antebrazos cruzados delante del cuerpo forman la señal de falta técnica.","F","AMBAS","technical"],
+["¿Qué violación representa la rotación de ambos puños?",["Pasos","Dobles","Retorno","3 segundos"],"La rotación alternada de los puños representa avanzar caminando con el balón.","V","AMBAS","travel"],
+["¿Qué indica alternar los puños hacia arriba y hacia abajo?",["Dobles","Pasos","Falta personal","Sustitución"],"La alternancia de puños representa el driblar, parar y volver a driblar.","V","AMBAS","double"],
+["¿Qué indica el gesto de cruzar los antebrazos?",["Sustitución","Falta técnica","24 segundos","Tiro libre"],"Cruzar los antebrazos delante del pecho es la señal de sustitución.","P","AMBAS","sub"]
+);
 const $=s=>document.querySelector(s);
 let P={done:[],best:0,runs:0,last:null,history:[],missed:[],league:"FIBA",leagueStats:{},srs:{},daily:{}};
 try{P=Object.assign(P,JSON.parse(localStorage.getItem("bt")||"{}"))}catch(e){}
@@ -192,6 +210,34 @@ function startDaily(){tab="quiz";start("daily")}
 function resetQuiz(){z=null;draw();scrollTo(0,0)}
 function scheduleQuestion(id,correct){const previous=P.srs[id]||{due:0,repetitions:0};if(!correct){P.srs[id]={due:Date.now(),repetitions:0};return}const repetitions=previous.repetitions+1,intervals=[1,3,7,14,30];P.srs[id]={due:Date.now()+intervals[Math.min(repetitions-1,intervals.length-1)]*86400000,repetitions}}
 
+const SIGNALS=[
+{key:"points1",title:"Tiro libre",league:"AMBAS",kind:"1",detail:"Un dedo levantado."},
+{key:"points2",title:"Canasta de 2",league:"AMBAS",kind:"2",detail:"Dos dedos levantados."},
+{key:"points3",title:"Canasta de 3",league:"AMBAS",kind:"3",detail:"Tres dedos levantados."},
+{key:"personal",title:"Falta personal",league:"AMBAS",kind:"fist",detail:"Puño sobre la palma abierta."},
+{key:"technical",title:"Falta técnica",league:"AMBAS",kind:"t",detail:"Un antebrazo forma una T."},
+{key:"unsportsmanlike",title:"Falta antideportiva",league:"FIBA",kind:"wrist",detail:"Girarse las muñecas por delante del cuerpo."},
+{key:"flagrant",title:"Falta flagrante",league:"NBA",kind:"twist",detail:"Señal de falta con gesto de golpeo."},
+{key:"travel",title:"Pasos",league:"AMBAS",kind:"steps",detail:"Rotación de los puños simulando pasos."},
+{key:"doubledribble",title:"Dobles",league:"AMBAS",kind:"double",detail:"Alternancia de los puños."},
+{key:"three",title:"3 segundos",league:"AMBAS",kind:"three",detail:"Tres dedos apuntando hacia arriba."},
+{key:"twentyfour",title:"24 segundos",league:"AMBAS",kind:"24",detail:"Formar 24 con las manos o señalar 2 y 4."},
+{key:"substitute",title:"Sustitución",league:"AMBAS",kind:"sub",detail:"Cruzar los antebrazos delante del pecho."}
+];
+function signalSVG(signal){const kind=signal.kind;let gesture="";
+if(kind=== "1")gesture=`<path d="M95 136V72l8-12 8 12v64"/><circle cx="103" cy="54" r="8"/><path d="M87 138h32"/>`;
+else if(kind=== "2")gesture=`<path d="M77 136V82l7-12 7 12v54M102 136V82l7-12 7 12v54"/><circle cx="84" cy="64" r="7"/><circle cx="109" cy="64" r="7"/><path d="M69 138h48"/>`;
+else if(kind=== "3")gesture=`<path d="M66 136V88l7-11 7 11v48M91 136V82l7-12 7 12v54M116 136V88l7-11 7 11v48"/><circle cx="73" cy="71" r="7"/><circle cx="98" cy="64" r="7"/><circle cx="123" cy="71" r="7"/><path d="M58 138h73"/>`;
+else if(kind=== "fist")gesture=`<circle cx="95" cy="98" r="19" fill="#e8741e"/><circle cx="95" cy="98" r="9" fill="#f2f2f2"/><path d="M53 136l42-38m10 0 42 38"/>`;
+else if(kind=== "t")gesture=`<path d="M39 92h122M100 92v48" stroke-width="12"/><path d="M39 92h122"/>`;
+else if(kind=== "wrist"||kind=== "twist")gesture=`<circle cx="63" cy="94" r="17"/><circle cx="137" cy="94" r="17"/><path d="M80 94c12-14 28-14 40 0M80 94c12 14 28 14 40 0"/>`;
+else if(kind=== "steps")gesture=`<path d="M72 52c-16 30-16 58 0 84M128 52c16 30 16 58 0 84"/><circle cx="72" cy="52" r="16"/><circle cx="128" cy="52" r="16"/>`;
+else if(kind=== "double")gesture=`<circle cx="62" cy="90" r="18" fill="#e8741e"/><circle cx="138" cy="90" r="18" fill="#e8741e"/><path d="M62 72v44M138 72v44M62 116l76-52"/>`;
+else if(kind=== "three")gesture=`<circle cx="100" cy="55" r="9"/><path d="M100 64v72M83 136h34M81 88l19-24 19 24M81 112l19-24 19 24"/>`;
+else if(kind=== "24")gesture=`<text x="100" y="115" text-anchor="middle" font-size="58" font-weight="700" fill="#fff">24</text><circle cx="100" cy="99" r="57" fill="none"/>`;
+else gesture=`<path d="M45 70l55 55M155 70l-55 55" stroke-width="13"/>`;
+return `<svg viewBox="0 0 200 170" role="img" aria-label="Señal de árbitro: ${signal.title}" style="background:#eef2f6;border-radius:8px"><circle cx="100" cy="32" r="18" fill="#f1c7a5"/><path d="M82 50c10 12 26 12 36 0v34H82z" fill="#12304f"/><path d="M82 84l-32 38M118 84l32 38" stroke="#12304f" stroke-width="11" stroke-linecap="round"/><path d="M82 84l-42-12M118 84l42-12" stroke="#12304f" stroke-width="9" stroke-linecap="round"/>${gesture}<g fill="none" stroke="#e8741e" stroke-width="5" stroke-linecap="round"><path d="M41 152h118"/></g></svg>`}
+
 const court=`<svg class="court" viewBox="-4 -12 288 172" role="img" aria-label="Cancha de basket con medidas">
 <rect x="0" y="0" width="280" height="150"/><line x1="140" y1="0" x2="140" y2="150"/><circle cx="140" cy="75" r="18"/>
 <g id="h"><rect class="paint" x="0" y="50.5" width="58" height="49"/><path d="M58 57 A18 18 0 0 1 58 93"/><path d="M58 57 A18 18 0 0 0 58 93" stroke-dasharray="3 3"/>
@@ -205,7 +251,8 @@ const d=P.done.length;
 return `<div class="hero"><h1>Basket Zone</h1><p>Aprende reglas y medidas. Practica con exámenes tipo test.</p>${court}</div>
 ${rulesetControl()}
 <div class="chips"><div class="chip"><b>${d}/${L.length}</b><span>lecciones listas</span></div><div class="chip"><b>${P.best}%</b><span>mejor examen</span></div>
-<div class="chip"><b>${Q.length}</b><span>preguntas en el banco</span></div><div class="chip"><b>${P.runs}</b><span>exámenes hechos</span></div>
+<div class="chip"><b>${Q.length}</b><span>preguntas en el banco</span></div><div class="chip"><b>${SIGNALS.length}</b><span>señales de árbitro</span></div>
+<div class="chip"><b>${P.runs}</b><span>exámenes hechos</span></div>
 <div class="chip"><b>${P.last===null?"—":`${P.last}%`}</b><span>último examen</span></div><div class="chip"><b>${P.missed.length}</b><span>preguntas por repasar</span></div></div>
 ${P.history.length?`<div class="panel"><h3>Últimos exámenes</h3><div class="history-list" aria-label="Resultados de los últimos exámenes">${P.history.slice().reverse().map((score,i)=>`<span>${i===0?"Último":`Hace ${i} examen`}: ${score}%</span>`).join("")}</div></div>`:""}
 ${dailyChallengeControl()}
@@ -231,7 +278,7 @@ else if(mode==="spaced")ids=sh(dueQuestionIds()).slice(0,10);
 else if(mode==="daily"){if(P.daily[dailyKey()]?.completed)return;ids=dailyQuestionIds()}
 else ids=sh(eligible).slice(0,10);
 if(!ids.length)return;
-z={mode,topic,league:P.league,dailyKey:mode==="daily"?dailyKey():null,i:0,s:0,p:null,w:[],q:ids.map(id=>{const q=Q[id];return{id,q:q[0],category:q[3],o:sh(q[1].map((t,k)=>({t,ok:k==0}))),e:q[2]}})};
+z={mode,topic,league:P.league,dailyKey:mode==="daily"?dailyKey():null,i:0,s:0,p:null,w:[],q:ids.map(id=>{const q=Q[id];return{id,q:q[0],category:q[3],signal:q[5]||null,o:sh(q[1].map((t,k)=>({t,ok:k==0}))),e:q[2]}})};
 draw();scrollTo(0,0)
 }
 function pick(k){const c=z.q[z.i];if(z.p!==null)return;z.p=k;const correct=c.o[k].ok,stats=P.stats[c.category],leagueStats=P.leagueStats[P.league][c.category];stats[1]++;leagueStats[1]++;scheduleQuestion(c.id,correct);if(correct){z.s++;stats[0]++;leagueStats[0]++;P.missed=P.missed.filter(id=>id!==c.id)}else{z.w.push(c);if(!P.missed.includes(c.id))P.missed.push(c.id)}save();draw()}
@@ -245,11 +292,12 @@ return `<div class="panel" style="text-align:center"><h2>${reviewing?"Repaso ter
 ${z.w.length?`<h3 style="margin:18px 0 6px">Para repasar</h3><div class="panel">${z.w.map(c=>`<div class="rev"><b>${c.q}</b><br><small>${c.o.find(o=>o.ok).t} — ${c.e}</small></div>`).join("")}</div>`:""}
 ${P.missed.length?`<button class="btn" onclick="start('review')">Repasar errores (${P.missed.length})</button>`:""}<button class="btn ${P.missed.length?"alt":""}" onclick="${z.mode==="topic"?`start('topic','${z.topic}')`:"start()"}">${z.mode==="topic"?"Otro examen del tema":"Otro examen"}</button><button class="btn alt" onclick="go('course')">Repasar el curso</button>`}
 const c=z.q[z.i];
-return `<small style="color:var(--mute)">${z.mode==="review"?"Repaso":z.mode==="daily"?"Reto diario":z.mode==="topic"?TN[z.topic]:"Pregunta"} ${z.i+1} de ${z.q.length}</small><div class="bar" role="progressbar" aria-label="Progreso del examen" aria-valuemin="0" aria-valuemax="${z.q.length}" aria-valuenow="${z.i}"><i style="width:${z.i/z.q.length*100}%"></i></div><h2>${c.q}</h2>`+
+return `<small style="color:var(--mute)">${z.mode==="review"?"Repaso":z.mode==="daily"?"Reto diario":z.mode==="topic"?TN[z.topic]:"Pregunta"} ${z.i+1} de ${z.q.length}</small><div class="bar" role="progressbar" aria-label="Progreso del examen" aria-valuemin="0" aria-valuemax="${z.q.length}" aria-valuenow="${z.i}"><i style="width:${z.i/z.q.length*100}%"></i></div><h2>${c.q}</h2>${c.signal?`<div class="signal-card" style="max-width:320px;margin:12px auto">${signalSVG(SIGNALS.find(signal=>signal.key===c.signal)||SIGNALS[0])}</div>`:""}`+
 c.o.map((o,k)=>`<button class="opt ${z.p===null?"":o.ok?"ok":k===z.p?"bad":""}" aria-pressed="${z.p===k}" onclick="pick(${k})">${o.t}</button>`).join("")+
 (z.p!==null?`<div class="exp"><b>${c.o[z.p].ok?"Correcto.":"Incorrecto."}</b> ${c.e}</div><button class="btn" onclick="next()">${z.i==z.q.length-1?"Ver resultado":"Siguiente"}</button>`:"")}
 
-function draw(){$("#app").innerHTML={home,course,quiz}[tab]();document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t==tab))}
+function signals(){const visible=SIGNALS.filter(signal=>signal.league==="AMBAS"||signal.league===P.league);return `${rulesetControl()}<h2>Señales de árbitro</h2><p style="color:var(--mute)">Guía visual para reconocer gestos comunes.</p><div class="signal-grid">${visible.map(signal=>`<article class="signal-card">${signalSVG(signal)}<b>${signal.title}</b><small>${signal.detail}</small></article>`).join("")}</div>`}
+function draw(){$("#app").innerHTML={home,course,signals,quiz}[tab]();document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t==tab))}
 function go(t){if(tab!==t)z=null;tab=t;lesson=null;draw();scrollTo(0,0)}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.t));
 draw();
