@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Basket Teoría</title>
+<style>
+:root{--bg:#EEF2F6;--sf:#fff;--ink:#10243B;--mute:#5B6B7F;--line:#D5DDE6;--court:#12304F;--ball:#E8741E;--ok:#1E8E5A;--bad:#C93A32;--okbg:#DDF3E8;--badbg:#FBE2E0;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0B1827;--sf:#13283D;--ink:#E8EEF5;--mute:#9DB0C4;--line:#243C55;--okbg:#12402C;--badbg:#4A1E1C;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0B1827;--sf:#13283D;--ink:#E8EEF5;--mute:#9DB0C4;--line:#243C55;--okbg:#12402C;--badbg:#4A1E1C;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+main{max-width:560px;margin:0 auto;padding:16px 16px 96px}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.1;margin:0}
+h1{font-size:2.6rem}h2{font-size:1.7rem;margin-bottom:12px}h3{font-size:1.25rem}
+.hero{background:var(--court);color:#fff;border-radius:18px;padding:18px 14px 16px}
+.hero h1{padding:0 6px}.hero p{margin:6px 6px 12px;color:#C9D8E8}
+svg.court{width:100%;height:auto;display:block}
+.court *{fill:none;stroke:#fff;stroke-width:1.2}
+.court text{fill:#fff;stroke:none;font:600 7px Barlow,sans-serif}
+.court .paint{fill:#C93A32;fill-opacity:.55}
+.court .ball{fill:var(--ball);stroke:none}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+.chip{background:var(--sf);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.chip b{display:block;font:700 1.5rem "Barlow Condensed",sans-serif}
+.chip span{color:var(--mute);font-size:.85rem}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:15px;font:700 1.15rem "Barlow Condensed",sans-serif;letter-spacing:.02em;background:var(--ball);color:#fff;cursor:pointer;margin-top:10px}
+.btn.alt{background:var(--sf);color:var(--ink);border:1px solid var(--line)}
+.btn:focus-visible,.opt:focus-visible,.card:focus-visible,nav button:focus-visible{outline:3px solid var(--ball);outline-offset:2px}
+.card{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--sf);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;color:var(--ink);font:inherit;cursor:pointer}
+.card .n{flex:none;width:38px;height:38px;border-radius:50%;background:var(--court);color:#fff;display:grid;place-items:center;font:700 1.2rem "Barlow Condensed",sans-serif}
+.card.done .n{background:var(--ok)}
+.card small{display:block;color:var(--mute)}
+.panel{background:var(--sf);border:1px solid var(--line);border-radius:16px;padding:16px}
+.panel ul{padding-left:20px;margin:10px 0}.panel li{margin:6px 0}
+.key{background:var(--court);color:#fff;border-radius:12px;padding:12px 14px;margin-top:12px}
+.back{background:none;border:0;color:var(--mute);font:inherit;padding:4px 0 12px;cursor:pointer}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:6px 0 16px}
+.bar i{display:block;height:100%;background:var(--ball);transition:width .25s}
+.opt{display:block;width:100%;text-align:left;background:var(--sf);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:13px 14px;margin-top:10px;font:inherit;cursor:pointer}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}.opt.bad{border-color:var(--bad);background:var(--badbg)}
+.exp{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--sf);border-left:5px solid var(--ball)}
+.score{font:700 4.5rem "Barlow Condensed",sans-serif;line-height:1}
+.rev{border-top:1px solid var(--line);padding:10px 0}.rev small{color:var(--mute)}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--sf);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;border:0;background:none;color:var(--mute);padding:10px 0;font:600 .85rem Barlow,sans-serif;cursor:pointer}
+nav button b{display:block;font-size:1.3rem}
+nav button.on{color:var(--ball)}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav>
+<button data-t="home"><b>🏀</b>Inicio</button>
+<button data-t="course"><b>📖</b>Curso</button>
+<button data-t="quiz"><b>✅</b>Examen</button>
+</nav>
+<script>
+const L=[
+["La cancha y sus medidas","Dimensiones FIBA",["La cancha mide 28 m de largo por 15 m de ancho.","El aro está a 3,05 m del suelo y mide 45 cm de diámetro.","El tablero mide 1,80 m × 1,05 m.","La línea de triple está a 6,75 m del aro (NBA: 7,24 m).","La línea de tiro libre está a 5,80 m de la línea final.","La zona restringida mide 4,90 m de ancho.","El círculo central tiene 1,80 m de radio."],"Memoriza: 28 × 15 m, aro 3,05 m, triple 6,75 m."],
+["El partido y los equipos","Tiempo y jugadores",["Cada equipo juega con 5 jugadores en cancha.","FIBA: 4 cuartos de 10 min (NBA: 4 de 12 min).","Prórroga: 5 minutos, las veces necesarias hasta desempatar.","Tiempos muertos FIBA: 2 en la primera mitad, 3 en la segunda y 1 por prórroga.","El balón masculino es talla 7 y el femenino talla 6."],"El empate nunca existe: se juega prórroga."],
+["Puntuación","Cuánto vale cada tiro",["Tiro libre: 1 punto.","Canasta dentro del arco: 2 puntos.","Canasta desde detrás de la línea de triple: 3 puntos.","Si el pie pisa la línea de triple, el tiro vale solo 2."],"1 libre, 2 dentro, 3 fuera del arco."],
+["Reglas de tiempo","Relojes y segundos",["Posesión: 24 segundos para lanzar al aro.","Tras rebote ofensivo, el reloj se reinicia a 14 s.","Pasar al campo delantero: máximo 8 segundos.","Saque de banda o fondo: 5 segundos para sacar.","Zona restringida: no más de 3 segundos seguidos para un atacante."],"24 · 14 · 8 · 5 · 3: los números del reloj."],
+["Violaciones","Errores sin falta personal",["Pasos: avanzar con el balón sin driblar más de lo permitido.","Dobles: driblar, parar y volver a driblar, o driblar con dos manos.","Retorno: no se puede devolver el balón al campo trasero.","Goaltending: tocar el balón en bajada hacia el aro o ya sobre el aro.","La sanción es perder la posesión; no hay tiros libres."],"Violación = pierdes el balón, no hay tiros libres."],
+["Faltas","Contacto ilegal",["Falta personal: contacto ilegal. FIBA elimina al jugador con 5 faltas (NBA: 6).","Con 5 faltas de equipo en un cuarto, cada falta da 2 tiros libres.","Falta técnica: 1 tiro libre y posesión.","Falta antideportiva: 2 tiros libres y posesión.","Si te faulean al lanzar y no entra, tiros libres según el valor del tiro."],"5 faltas y fuera (FIBA)."]
+];
+const Q=[
+["¿Cuáles son las medidas de una cancha FIBA?",["28 m × 15 m","30 m × 16 m","25 m × 14 m","28 m × 18 m"],"Es la medida oficial FIBA: 28 m de largo y 15 m de ancho."],
+["¿A qué altura está el aro?",["3,05 m","2,90 m","3,25 m","3,50 m"],"El aro está a 3,05 m (10 pies) del suelo."],
+["¿A qué distancia del aro está la línea de triple FIBA?",["6,75 m","6,25 m","7,24 m","5,80 m"],"6,75 m en FIBA. 7,24 m es la distancia NBA."],
+["¿Cuánto dura un partido FIBA?",["4 cuartos de 10 min","2 tiempos de 20 min","4 cuartos de 12 min","3 tiempos de 15 min"],"FIBA: 4 cuartos de 10 minutos. La NBA usa cuartos de 12."],
+["¿Cuántos jugadores de un equipo están en cancha a la vez?",["5","6","7","4"],"Cada equipo juega con 5 jugadores en cancha."],
+["¿Cuántos puntos vale un tiro libre?",["1","2","3","0"],"Cada tiro libre vale 1 punto."],
+["¿Cuántos puntos vale una canasta dentro del arco?",["2","1","3","4"],"Dentro de la línea de triple vale 2 puntos."],
+["¿De cuántos segundos es el reloj de posesión?",["24","30","20","35"],"Un equipo tiene 24 segundos para lanzar."],
+["Tras un rebote ofensivo, ¿a cuánto se reinicia el reloj de posesión en FIBA?",["14 s","24 s","10 s","12 s"],"Desde 2014 se reinicia a 14 segundos."],
+["¿Cuánto tiempo tiene un equipo para pasar al campo delantero?",["8 s","5 s","10 s","3 s"],"Son 8 segundos para cruzar la línea central."],
+["¿Cuánto puede estar un atacante en la zona restringida?",["3 s","5 s","8 s","24 s"],"Regla de los 3 segundos."],
+["¿Con cuántas faltas personales se elimina a un jugador en FIBA?",["5","4","6","3"],"FIBA: 5 faltas. En la NBA son 6."],
+["¿Cuánto dura una prórroga?",["5 min","10 min","3 min","2 min"],"Cada prórroga dura 5 minutos."],
+["¿Cuál es el diámetro interior del aro?",["45 cm","35 cm","60 cm","30 cm"],"El aro mide 45 cm de diámetro."],
+["¿Qué talla de balón se usa en basket masculino?",["7","5","6","8"],"Talla 7 para hombres y talla 6 para mujeres."],
+["¿Qué son los dobles?",["Driblar, parar y volver a driblar","Dar dos pasos con el balón","Anotar dos veces seguidas","Pasar el balón dos veces"],"Es una violación: después de terminar el dribleo no puedes volver a driblar."],
+["¿Cuántos tiempos muertos tiene un equipo en la segunda mitad (FIBA)?",["3","2","4","1"],"2 en la primera mitad, 3 en la segunda y 1 en cada prórroga."],
+["¿Cuál es la sanción de una falta técnica en FIBA?",["1 tiro libre y posesión","2 tiros libres","3 tiros libres","Solo posesión"],"1 tiro libre y el balón para el rival."],
+["¿Y la de una falta antideportiva?",["2 tiros libres y posesión","1 tiro libre","3 tiros libres","Solo posesión"],"2 tiros libres y posesión."],
+["¿Cuánto tiempo hay para sacar de banda?",["5 s","3 s","8 s","10 s"],"El sacador tiene 5 segundos."],
+["¿A qué distancia de la línea final está la línea de tiro libre?",["5,80 m","4,60 m","6,75 m","3,05 m"],"La línea de tiro libre está a 5,80 m de la línea final."],
+["¿Cuánto mide de ancho la zona restringida FIBA?",["4,90 m","6,00 m","3,60 m","5,80 m"],"4,90 m de ancho."],
+["¿Qué es el goaltending?",["Tocar el balón en bajada hacia el aro o sobre el aro","Entrar 3 segundos a la zona","Driblar con dos manos","Pisar la línea final"],"Se cuenta la canasta a favor del equipo que lanzó."],
+["¿Qué ocurre con la 5.ª falta de equipo en un cuarto?",["Cada falta siguiente da 2 tiros libres","Se expulsa al entrenador","Se pierde el cuarto","No pasa nada"],"El rival entra en bonus: 2 tiros libres por falta."],
+["¿Cuál es el radio del círculo central?",["1,80 m","3,05 m","2,25 m","0,45 m"],"Mide 1,80 m de radio."],
+["¿A qué distancia está la línea de triple en la NBA?",["7,24 m","6,75 m","6,00 m","8,00 m"],"7,24 m en la parte alta (6,70 m en las esquinas)."],
+["¿Cuánto dura un cuarto en la NBA?",["12 min","10 min","15 min","8 min"],"La NBA juega 4 cuartos de 12 minutos."]
+];
+const $=s=>document.querySelector(s);
+let P={done:[],best:0,runs:0};
+try{P=Object.assign(P,JSON.parse(localStorage.getItem("bt")||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem("bt",JSON.stringify(P))}catch(e){}};
+const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let tab="home",lesson=null,z=null;
+
+const court=`<svg class="court" viewBox="-4 -12 288 172" role="img" aria-label="Cancha de basket con medidas">
+<rect x="0" y="0" width="280" height="150"/><line x1="140" y1="0" x2="140" y2="150"/><circle cx="140" cy="75" r="18"/>
+<g id="h"><rect class="paint" x="0" y="50.5" width="58" height="49"/><path d="M58 57 A18 18 0 0 1 58 93"/><path d="M58 57 A18 18 0 0 0 58 93" stroke-dasharray="3 3"/>
+<path d="M0 9H29.9A67.5 67.5 0 0 1 29.9 141H0"/><line x1="12" y1="66" x2="12" y2="84"/><circle class="ball" cx="15.75" cy="75" r="2.6" style="fill:var(--ball)"/></g>
+<use href="#h" transform="translate(280 0) scale(-1 1)"/>
+<text x="140" y="-4" text-anchor="middle">28 m</text><text x="-1" y="-4">Aro 3,05 m</text><text x="283" y="-4" text-anchor="end">Triple 6,75 m</text>
+<text x="144" y="162" font-size="7">15 m de ancho · zona 4,90 m · tiro libre 5,80 m</text></svg>`;
+
+function home(){
+const d=P.done.length;
+return `<div class="hero"><h1>Basket Teoría</h1><p>Aprende reglas y medidas. Practica con exámenes tipo test.</p>${court}</div>
+<div class="chips"><div class="chip"><b>${d}/${L.length}</b><span>lecciones listas</span></div><div class="chip"><b>${P.best}%</b><span>mejor examen</span></div>
+<div class="chip"><b>${Q.length}</b><span>preguntas en el banco</span></div><div class="chip"><b>${P.runs}</b><span>exámenes hechos</span></div></div>
+<button class="btn" onclick="go('course')">${d?"Continuar el curso":"Empezar el minicurso"}</button>
+<button class="btn alt" onclick="go('quiz')">Hacer un examen</button>`}
+
+function course(){
+if(lesson!==null){const l=L[lesson],ok=P.done.includes(lesson);
+return `<button class="back" onclick="lesson=null;draw()">← Lecciones</button>
+<div class="panel"><h2>${l[0]}</h2><ul>${l[2].map(x=>`<li>${x}</li>`).join("")}</ul><div class="key">${l[3]}</div></div>
+<button class="btn" onclick="finish(${lesson})">${ok?"Lección completada ✓":"Marcar como completada"}</button>
+${lesson<L.length-1?`<button class="btn alt" onclick="lesson=${lesson+1};draw();scrollTo(0,0)">Siguiente lección</button>`:`<button class="btn alt" onclick="go('quiz')">Ir al examen</button>`}`}
+return `<h2>Minicurso</h2><div class="bar"><i style="width:${P.done.length/L.length*100}%"></i></div>`+
+L.map((l,i)=>`<button class="card ${P.done.includes(i)?"done":""}" onclick="lesson=${i};draw();scrollTo(0,0)"><span class="n">${P.done.includes(i)?"✓":i+1}</span><span><b>${l[0]}</b><small>${l[1]}</small></span></button>`).join("")}
+
+function finish(i){if(!P.done.includes(i))P.done.push(i);save();lesson=i<L.length-1?i+1:null;draw();scrollTo(0,0)}
+
+function start(){z={i:0,s:0,p:null,w:[],q:sh(Q).slice(0,10).map(q=>({q:q[0],o:sh(q[1].map((t,k)=>({t,ok:k==0}))),e:q[2]}))};draw()}
+function pick(k){const c=z.q[z.i];if(z.p!==null)return;z.p=k;if(c.o[k].ok)z.s++;else z.w.push(c);draw()}
+function next(){z.i++;z.p=null;if(z.i>=z.q.length){const pc=Math.round(z.s/z.q.length*100);P.runs++;P.best=Math.max(P.best,pc);save()}draw();scrollTo(0,0)}
+
+function quiz(){
+if(!z)return `<h2>Simulador de examen</h2><div class="panel"><p>10 preguntas al azar con 4 opciones. Verás la explicación después de cada respuesta. Apruebas con 7 o más aciertos.</p></div><button class="btn" onclick="start()">Empezar examen</button>`;
+if(z.i>=z.q.length){const pc=Math.round(z.s/z.q.length*100),ok=z.s>=7;
+return `<div class="panel" style="text-align:center"><h2>${ok?"¡Aprobado!":"Sigue practicando"}</h2><div class="score" style="color:var(--${ok?"ok":"bad"})">${z.s}/${z.q.length}</div><p>${pc}% de aciertos</p></div>
+${z.w.length?`<h3 style="margin:18px 0 6px">Para repasar</h3><div class="panel">${z.w.map(c=>`<div class="rev"><b>${c.q}</b><br><small>${c.o.find(o=>o.ok).t} — ${c.e}</small></div>`).join("")}</div>`:""}
+<button class="btn" onclick="start()">Otro examen</button><button class="btn alt" onclick="go('course')">Repasar el curso</button>`}
+const c=z.q[z.i];
+return `<small style="color:var(--mute)">Pregunta ${z.i+1} de ${z.q.length}</small><div class="bar"><i style="width:${z.i/z.q.length*100}%"></i></div><h2>${c.q}</h2>`+
+c.o.map((o,k)=>`<button class="opt ${z.p===null?"":o.ok?"ok":k===z.p?"bad":""}" onclick="pick(${k})">${o.t}</button>`).join("")+
+(z.p!==null?`<div class="exp"><b>${c.o[z.p].ok?"Correcto.":"Incorrecto."}</b> ${c.e}</div><button class="btn" onclick="next()">${z.i==z.q.length-1?"Ver resultado":"Siguiente"}</button>`:"")}
+
+function draw(){$("#app").innerHTML={home,course,quiz}[tab]();document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t==tab))}
+function go(t){tab=t;lesson=null;draw();scrollTo(0,0)}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.t));
+draw();
+</script>
+</body>
+</html>
